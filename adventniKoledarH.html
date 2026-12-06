@@ -1,0 +1,940 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adventni koledar</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --night: #101923;
+    --night-light: #192633;
+    --gold: #d9b98b;
+    --cream: #f3e8d6;
+    --muted: #b7ad9e;
+    --rose: #bd8076;
+    --terracotta: #b96650;
+    --sage: #747d68;
+    --blue: #71818b;
+    --sand: #d3b99a;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+        radial-gradient(ellipse at 50% 35%, #202c38 0%, transparent 65%),
+        var(--night);
+    color: var(--cream);
+    font-family: "DM Sans", sans-serif;
+    overflow-x: hidden;
+}
+
+/* Subtle star background */
+
+.stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+}
+
+.star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    border-radius: 50%;
+    background: #e8c99d;
+    opacity: 0.65;
+    animation: twinkle 3s ease-in-out infinite alternate;
+}
+
+.star:nth-child(3n) {
+    animation-duration: 4.5s;
+}
+
+.star:nth-child(4n) {
+    width: 3px;
+    height: 3px;
+}
+
+@keyframes twinkle {
+    from { opacity: 0.2; transform: scale(0.8); }
+    to { opacity: 0.9; transform: scale(1.3); }
+}
+/* Decorative food photography */
+
+.food-decorations {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+}
+
+.food-photo {
+    position: absolute;
+    width: 280px;
+    height: 350px;
+    object-fit: cover;
+    opacity: 0.8;
+
+    /* Blend dark photographic backgrounds into the night */
+    mix-blend-mode: screen;
+
+    /* Fade the edges for a softer appearance */
+    mask-image: radial-gradient(
+        ellipse at center,
+        black 35%,
+        transparent 78%
+    );
+
+    -webkit-mask-image: radial-gradient(
+        ellipse at center,
+        black 35%,
+        transparent 78%
+    );
+}
+
+.food-left {
+    left: -65px;
+    bottom: 10px;
+    transform: rotate(-8deg);
+}
+
+.food-right {
+    right: -65px;
+    bottom: 5px;
+    transform: rotate(7deg);
+}
+
+@media (max-width: 650px) {
+    .food-photo {
+        width: 145px;
+        height: 190px;
+        opacity: 0.45;
+    }
+
+    .food-left {
+        left: -55px;
+        bottom: 0;
+    }
+
+    .food-right {
+        right: -55px;
+        bottom: 0;
+    }
+}
+
+/* Page layout */
+
+.page {
+    position: relative;
+    z-index: 1;
+    width: min(1050px, 92%);
+    margin: 0 auto;
+    padding: 65px 0 55px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 48px;
+}
+
+.date-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    color: var(--gold);
+    font-size: 11px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+}
+
+.date-label::before,
+.date-label::after {
+    content: "";
+    width: 65px;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0.65;
+}
+
+h1 {
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(42px, 7vw, 76px);
+    line-height: 1.1;
+    letter-spacing: -2px;
+    margin: 0;
+    color: #f0d7b4;
+}
+
+.subtitle {
+    font-family: "Playfair Display", Georgia, serif;
+    font-style: italic;
+    font-size: clamp(15px, 2.5vw, 21px);
+    color: #c9bba8;
+    margin-top: 17px;
+}
+
+.moon {
+    position: absolute;
+    top: 65px;
+    right: 7%;
+    font-size: 38px;
+    color: var(--gold);
+    opacity: 0.85;
+}
+
+/* Calendar grid */
+
+.calendar {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 23px 20px;
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+.door {
+    position: relative;
+    aspect-ratio: 0.82;
+    min-width: 0;
+    border: none;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    perspective: 700px;
+}
+
+.door:disabled {
+    cursor: default;
+}
+
+.door-inner {
+    position: absolute;
+    inset: 0;
+    border-radius: 48% 48% 5px 5px;
+    background: var(--door-color);
+    border: 1px solid rgba(238, 213, 176, 0.55);
+    box-shadow:
+        0 5px 14px rgba(0,0,0,0.22),
+        inset 0 0 0 4px rgba(255,255,255,0.07);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    transition: filter 0.3s ease, transform 0.3s ease;
+}
+
+.door:not(:disabled):hover .door-inner {
+    filter: brightness(1.12);
+    transform: translateY(-4px);
+}
+
+.door-number {
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: clamp(25px, 4vw, 39px);
+    color: #fff3e3;
+    font-weight: 400;
+    transition: opacity 0.2s ease;
+}
+
+.door-star {
+    color: #f2d2a5;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.door-front {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: 48% 48% 5px 5px;
+    background: var(--door-color);
+    border: 1px solid rgba(238, 213, 176, 0.35);
+    box-shadow:
+        0 5px 14px rgba(0,0,0,0.25),
+        inset 0 0 0 4px rgba(255,255,255,0.08);
+    transform-origin: left center;
+    transition: transform 0.65s cubic-bezier(.2,.7,.25,1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    backface-visibility: visible;
+}
+
+.door.opening .door-front {
+    transform: rotateY(-110deg);
+}
+
+.door:disabled .door-front {
+    filter: none;
+}
+
+.door:disabled .door-number {
+    opacity: 0.75;
+}
+
+.lock {
+    position: absolute;
+    bottom: 10px;
+    right: 8px;
+    color: rgba(255,255,255,0.55);
+    font-size: 11px;
+}
+
+/* Progress */
+
+.progress {
+    text-align: center;
+    margin-top: 43px;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.progress-line {
+    width: 150px;
+    height: 2px;
+    background: rgba(255,255,255,0.12);
+    margin: 12px auto 0;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--gold);
+    transition: width 0.4s ease;
+}
+
+/* Discovery popup */
+
+dialog {
+    width: min(490px, calc(100% - 32px));
+    border: 1px solid rgba(217,185,139,0.5);
+    border-radius: 5px;
+    padding: 0;
+    color: var(--cream);
+    background: #1b2833;
+    box-shadow: 0 25px 90px rgba(0,0,0,0.6);
+}
+
+dialog::backdrop {
+    background: rgba(3, 8, 13, 0.78);
+    backdrop-filter: blur(5px);
+}
+
+.dialog-content {
+    padding: 42px 38px 35px;
+    text-align: center;
+    animation: appear 0.35s ease both;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.dialog-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 60vh;
+    object-fit: contain;
+    border-radius: 4px;
+    margin: 24px auto;
+}
+
+.dialog-day {
+    color: var(--gold);
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+}
+
+.dialog-title {
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 34px;
+    font-weight: 400;
+    color: #f0d7b4;
+    margin: 15px 0 8px;
+}
+
+.dialog-country {
+    color: #c9a98b;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 25px;
+}
+
+.dialog-description {
+    color: #d2c8bb;
+    line-height: 1.8;
+    font-size: 14px;
+    white-space: pre-line;
+}
+
+.dialog-link {
+    display: inline-block;
+    margin-top: 22px;
+    color: var(--gold);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(217,185,139,0.5);
+    padding-bottom: 4px;
+    font-size: 12px;
+}
+
+.close-button {
+    display: block;
+    margin: 32px auto 0;
+    background: transparent;
+    border: 1px solid rgba(217,185,139,0.6);
+    color: var(--cream);
+    padding: 10px 27px;
+    font-family: "DM Sans", sans-serif;
+    letter-spacing: 1px;
+    font-size: 11px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.close-button:hover {
+    background: rgba(217,185,139,0.12);
+}
+
+/* Mobile */
+
+@media (max-width: 650px) {
+    .page {
+        padding-top: 65px;
+    }
+
+    header {
+        margin-bottom: 35px;
+    }
+
+    .moon {
+        top: 20px;
+        right: 7%;
+        font-size: 27px;
+    }
+
+    .calendar {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px 13px;
+    }
+
+    .door-number {
+        font-size: 29px;
+    }
+
+    .dialog-content {
+        padding: 35px 25px 28px;
+    }
+}
+
+@media (max-width: 360px) {
+    .calendar {
+        gap: 12px 9px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="food-decorations">
+    <img
+        class="food-photo food-left"
+        src="https://p3.hippopx.com/preview/517/826/pomegranate-black-surface-green-leaves-spoon-vibrant-seeds-organic-look-top-view-dark-background-fruit-photography-healthy-food.jpg"
+        alt="Pomegranate and fresh leaves"
+    >
+
+    <img
+        class="food-photo food-right"
+        src="https://www.swr.de/rezepte/1653500107532%2Cteaser-rezepte-100~_v-1x1%402dM_-733e4a95d343c52e922dfd8e3ff26ae78b29e5be.jpg"
+        alt="Olive oil, lemons and fresh herbs"
+    >
+</div>
+
+<main class="page">
+
+    <div class="moon">☾</div>
+
+    <header>
+        <div class="date-label">December 2026</div>
+        <h1>Adventni koledar</h1>
+        <h2 class="subtitle">Odkrivaj kulinarične dobrote sveta</h2>
+    </header>
+
+    <section class="calendar" id="calendar"></section>
+
+    <div class="progress">
+        <span id="progress-text">0 of 24 discoveries opened</span>
+        <div class="progress-line">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+    </div>
+
+</main>
+
+<dialog id="discovery-dialog" tabindex="-1">
+    <div class="dialog-content">
+        <div class="dialog-day" id="dialog-day"></div>
+        <img class="dialog-image" id="dialog-image" src="" alt="Shepherd's pie">
+        <h2 class="dialog-title" id="dialog-title"></h2>
+        <div class="dialog-country" id="dialog-country"></div>
+        <p class="dialog-description" id="dialog-description"></p>
+        <a class="dialog-link" id="dialog-link" href="#" target="_blank" rel="noopener" hidden>
+            Klikni sem
+        </a>
+        <button class="close-button" id="close-dialog">Close</button>
+    </div>
+</dialog>
+
+<script>
+
+/* --------------------------------
+   SETTINGS
+--------------------------------- */
+
+// Set to false before publishing the calendar.
+const PREVIEW_MODE = false;
+
+// Keep this name the same if you publish updates.
+// It is used to remember opened days in the browser.
+const STORAGE_KEY = "mum-advent-2026-v3";
+
+
+/* --------------------------------
+   CALENDAR CONTENT
+--------------------------------- */
+
+// Replace these placeholders with the actual discoveries.
+// You can add a link for recipes, videos or further reading.
+
+const discoveries = [
+    {
+        title: "Shepherd's pie",
+        country: "Severna Anglija in Škotska",
+        description: "Shepherd's pie – pastirska pita je tradicionalna jed, ki izhaja iz Velike Britanije. Sestavljena je iz sočnega jagnječjega raguja z zelenjavo, prekritega z zlato zapečenim slastnim pire krompirjem. Njena različica cottage pie namesto jagnjetine vsebuje govedino, cumberland pie pa je povrh posuta še z naribanim sirom. V angleških knjigah iz 18. stoletja lahko že zasledimo jed cottage pie, medtem ko je shepherd's pie prvič opisana v angleški knjigi iz leta 1877, v kateri je napisano, da je jed iz Škotske in da je preveč škrobnata, saj je bil najverjetneje zgornji krompirjev sloj prekrit še skorjico iz pšenične moke. Kot velika večina odličnih jedi, je bila tudi ta jed narejena iz ostankov hrane. Gospodinje iz revnejših podeželskih družin so uporabile ostanke mesa in na vrh dodale cenovno dostopen krompir. Danes pa seveda pito strežejo tudi v restavracijah višjega cenovnega razreda. Priljubljena je tudi izven Evrope, veliko kuharjev pa jo je označilo za tako imenovani »comfort food«. ",
+        image: "https://static01.nyt.com/images/2023/01/17/multimedia/SS-Shepherds-Pie-ljgh/SS-Shepherds-Pie-ljgh-superJumbo.jpg?format=pjpg&quality=75&auto=webp&disable=upscale",
+        link: "https://youtu.be/hJjWQw0wm28"
+    },
+    {
+        title: "Azijske juhce",
+        country: "Azija",
+        description: "Ramen, Pho, Miso… neke azijske juhe z nudli pač? Kaj je sploh razlika? \n\n Ramen: kljub temu, da originalno izvira iz Kitajske, se je moderna različica ramena izoblikovala na Japonskem, kamor so jo pripeljali kitajski trgovci v poznem 19. stoletju. Ramen nudli so narejeni iz alkalne raztopine (natrijev ali kalijev karbonat) kansui, ki jih naredi bolj prožne, zmešane z moko, soljo in vodo. Jušna osnova ima več različic, po navadi je mesna (piščančja), začinjena s sojino omako, lahko pa tudi vegetarijanska ali miso. Potem pa pridejo še najrazličnejše sestavine, na primer koščki svinjine ali govedine, koščki tune, narezana mlada čebula, morske alge, jajce in tista roza spirala – narutomaki, bel kolaček narejen iz surimija, bele ribe, ki jo zmeljejo, oblikujejo in začinijo. Spiralni vzorec pa naj bi spominjal na vrtince Naruto med japonskimi otoki. Obstaja torej nešteto kombinacij, za danes pa si poglejmo le »4 main types of ramen«. 1) Tonkotsu (pork bone): gosta, kremasto bela osnova narejena iz dolgo kuhanih kosti. Je bogatega in kremnega okusa. 2) Shoyu (sojina omaka): bistra, rjava jušna osnova, začinjena s sojino omako, po navadi s piščancem. 3) Shio (sol): bistra svetla juha narejena iz piščanca, svinjine ali morske osnove. Zelo nežna juhica, ki velja za eno najstarejših oblik ramena na Japonskem. 4) Miso: motna juhca, začinjena s fermentirano sojino pasto, pogosto je pripravljena na osnovi svinjske ali piščančje jušne osnove. Bogata in rahlo sladkastega okusa. \n\nPho: Vietnamska juha z mesom in nudli. Prva razlika med rameno in pho-jem je ta, da so v pho-ju riževi rezanci, narejeni iz riževe moke in vode. Jušna osnova se precej razlikuje po začimbah. V Pho se namreč kuha z ingverjem, potem pa se dodajo še cimet, klinčki, kardamom in zvezdasti janež, kar juho naredi malce sladkasto. Na koncu se postreže s svežimi zelišči – tajsko baziliko, koriandrom, čilijem in krhlji limete. \n\nMiso juha (Misoshiru): Japonska juha, narejena je iz jušne osnove iz morskih alga ali rime z raztopljeno miso pasto. Miso pasta je fermentirana soja, sol in koji (vrsta glive, ki se uporablja za sladkanje in fermentacijo). Misoshiru se po navadi se streže kot priloga in ne vsebuje rezancev, ampak le kocke svilnatega tofuja, wakame alge, mlado čebulo in gobice.\n\nKaj pa ostale juhe? Ah neskončno jih je! Naštejmo še nekaj najbolj prepoznavnih. Tom Yum (Tajska) – kislo-pekoča juha, Laksa (Malezija in Singapur) – kremasta juha z rezanci na osnovi kokosovega mleka in kari paste, Wonton juha (Kitajska) – bistra piščančja ali svinjska juha s polnjenimi cmočki – wontoni, Kimchi jjigae (Južna Koreja) – gosta, pekoča enolončnica iz fermentiranega zelja – kimči, Soto Ayam (Indonezija) – rumena piščančja juha s kurkumo in stekenimi rezaci, Hot Pot (Kitajska), Kislo-pekoča juha (Kitajska) – pekoča zaradi popra ali čilija, kisla zaradi kisa in zgoščena s škrobom ter obogatena z gobami, bambusom in tofujem.",
+        image: "https://www.recipetineats.com/tachyon/2023/05/Spicy-Korean-noodle-soup_4.jpg?resize=900%2C1125&zoom=0.72",
+        link: "https://okusno.je/recept/japonska-ramen-juha"
+    },
+    {
+        title: "Bunny chow",
+        country: "Južna Afrika",
+        description: "Bunny chow je priljubljen 'streetfood', ki izvira iz Durbana. Narejena je iz izdolbenega belega kruha, polnjenega z aromatičnim karijem. Kljub imenu Bunny chow ne vsebuje zajčjega mesa. Bunny se namreč nanaša na indijske trgovce 'bania', ki so v štiridesetih letih prejšnjega stoletja v Južno Afriko prinesli to jed, 'chow' pa je pogovorni izraz za hrano.\n\n O tem kako je jed nastala obstaja več razlag. Ena izmed njih pravi, da so jo izumili za indijske delavce, ki so delali na plantažah ali železnicah. Kruh naj bi služil kot posoda za kari, ki so ga tako lahko prenašali na daljše razdalje in pojedli toplega, brez uporabe pribora in krožnikov. Druga pravi, da je jed nastala ko v času apartheida črnci niso smeli sedeti v restavracijah in so jo tako lahko odnesli s seboj. Bunny chow se še vedno je brez pribora, in sicer tako, da najprej pokrov kruha namakaš v kari, nato pa postopoma trgaš stene kruha, dokler ne poješ celega.\n\n Kari v tej jedi se razlikuje od klasičnega indijskega karija. Začimbe so temnejše in močneje pražene, kar omaki daje značilno rdečkasto barvo in pikantnost. Skoraj vedno ga postrežejo s preprosto solato iz naribanega korenja, paradižnika, čebule in kisa, da ublaži pekoč okus karija. \n\n V Durbanu vsako leto priredijo uradno tekmovanje Bunny Chow Barometer, kjer se lokalne restavracije potegujejo za naziv najboljšega v mestu.",
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQD-rMYu21cfhABkQRo1HTvQnJrXKbZYLSeX2ZjJ9ZZnA&s=10",
+        link: "https://www.bbc.co.uk/food/recipes/bunny_chow_38916"
+    },
+    {
+        title: "Ceviche",
+        country: "Latinska Amerika",
+        description: "Ceviche je tradicionalna hladna predjed iz Latinske Amerike, narejena iz svežih surovih rib ali školjk, mariniranih v soku citrusov, najpogosteje limetinem ali limoninem. Skoraj vsaka država Latinske Amerike pozna svojo različico cevicheja, kljub temu pa je po tej jedi najbolj znan Peru, kjer je jed prepoznana kot UNESCO kulturna dediščina. Peru ima tudi svoj uradni nacionalni dan cevicheja, ki ga vsako leto praznujejo 28. junija. \n\nJed je stara več kot 2000 let, sprva pa so ribe marinirali v fermentiranem soku pasijonke. Limete in čebulo so kasneje prinesli španski osvajalci.\n\n Citrusna marinada se imenuje 'Leche de trigre' (tigrovo mleko), ki ne vsebuje mleka, pač pa mlečno bela barva nastane zaradi denaturacije proteinov v ribah, ki jih povzroči kislina. Kislina tako ribe 'skuha' le na videz in jim da čvrsto teksturo, v resnici pa so ribe seveda še zmeraj surove, kislina tudi ne uniči bakterij. \n\n Klasični Perujski ceviche je sestavljen iz marinirane bele ribe, čebule, svežega koriandra in čilija. Po navadi je postrežen s sladkim krompirjem in koruzo, ki ublažita kislino limete in ostrino čilija. Skratka popolno razmerje okusov in tekstur. Mehiški ceviche pa je na primer narejen iz kozic, vsebuje pa še paradižnik, kumaro in avokado, po navadi pa se ga je ob hrustljavih tortiljah. ",
+        image: "https://somuchfoodblog.com/wp-content/uploads/2021/08/shrimp-ceviche-20.jpg",
+        link: "https://okusno.je/masterchef/rumena-ekipa-zmaga-tilen-ceviche-recept.html"
+    },
+    {
+        title: "Paris-Brest",
+        country: "Francija",
+        description: "Paris-Brest je znamenita francoska sladica, narejena iz lahkega paljenega testa in polnjena z bogato kremo iz lešnikov in mandljev. Ustvaril jo je slaščičar Louis Durand leta 1910 v čast slavni kolesarski dirki Pariz-Brest-Pariz, ki je dolga kar 1200 km. Njena značilna okrogla oblika naj bi ponazarjala kolesarsko kolo. \n\n Tradicionalno polnilo te sladice je crème mousseline pralinee. Gre za klasično francosko slaščičarsko kremo crème pâtissière, ki jo s stepenim maslom spremenimo v zračno crème mousseline (ta se uporablja tudi kot polnilo za eklerje pa sladico mille-feuille in torto fraisier), nato pa jo obogatimo še s praline pasto iz karameliziranih lešnikov in mandljev. Namesto pralineja pa lahko dodamo tudi stopljeno čokolado, kavo, pistacijo ali limonino lupinico. Pred peko se testo posuje z mandljevimi lističi, tako nastane hrustljava skorjica, sladica pa je na koncu posuta še s sladkorjem v prahu. Za še bolj intenziven okus nekateri slaščičarji v sredino kreme skrijejo še tekoči praline ali hrustljav lešnikov posip.",
+        image: "https://www.seriouseats.com/thmb/Pi8ZawFvgjuFUzG7IhTmgQdHpz4=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/__opt__aboutcom__coeus__resources__content_migration__serious_eats__seriouseats.com__2021__04__20210317-Paris-BrestRAW-Debbie-Wee-4-a13eb752650f496d86d11f021e924883.jpg",
+        link: "https://www.seriouseats.com/paris-brest-pate-a-choux-with-praline-creme-mousseline"
+    },
+    {
+        title: "Knafeh",
+        country: "Bližnji vzhod",
+        description: "Knafeh je tradicionalna sladica Bližnjega vzhoda, ki je sestavljen iz hrustljave, zlato zapečene skorjice in mehke sredice iz stopljenega sira. Sladica je prepojena  s sladkornim sirupom in posuta s sveže sesekljanimi pistacijami. \n\n Zgornja in spodnja plast sta narejeni iz zelo tankih nitk vlečenega testa kadayif (kralj v Dubajski čokoladi), ki spominja na nekakšne tanke rezance, prepojene z ghee maslom. V notranjosti pa se skriva plast blagega, neslanega belega sira, v Evropi namesto tradicionalnega nabulsi pogosto najdemo kar mocarelo. Ko je sladica še vroče postrežena, se ob vsakem grižljaju sir raztegne v dolge nitke. Takoj po peki še vročo sladico prelijejo s sirupom, ki se imenuje attar. Attar je odišavljen s kapljicami rožne vode ali pomarančnimi cvetovi. Za lep barvni kontrast pa so na koncu na vrh posute še pistacije. \n\n Knafeh je nastal nekje med 10. in 12. stoletjem, dvorni zdravniki naj bi ga pripravljali za kalife, da bi jim pomagal premagati lakoto med postom. Danes je nepogrešljiv del praznikov in družinskih srečanj, uživa se ga v času ramazana, pogosto pa tudi ob drugih pomembnih priložnostih. Knafeh se vedno postreže sveže pečen in vroč, da se sir lepo vleče, lepo pa se poda ob skodelici turške kave. V Turčiji zraven dodajo še kepico sladoleda, ali pa turški kaymak, ki je po izdelavi podoben naši obvezni prilogi k čevapčičem, po okusu pa je popolnoma neslan in spominja na zelo gosto bogato sladko smetano, ki se v ustih topi kot maslo. ",
+        image: "Knafeh-15.jpg",
+        link: "https://www.24kitchen.si/recept/knafeh"
+    },
+    {
+        title: "Sendviči",
+        country: "cel svet",
+        description: "Sendviči! Preprosti, praktični in okusni – le zakaj si ga ne bi vsak dan privoščil za kosilo. Sendvič je najverjetneje zelo stara jed, vendar je svoje ime dobila šele v 18. stoletju. John Montagu, četrti grof Sanwichski naj bi bil po neki legendi tako zatopljen v igranje kart, da je prosil naj mu postrežejo meso med dvema rezinama kruha, da bo lahko nemoteno nadaljeval igro brez uporabe pribora. Njegov plemiški naziv je sendvičem dodal nekaj ugleda, zato so takrat postali priljubljeni po celi Evropi. \n\n Različnih sendvičev je seveda ogromno. Od hrustljavih, sočnih, mesnih, vegetarijanskih, dolgočasnih in takih, ki jih lahko pripravljaš celo uro. Poglejmo si najprej par klasičnih. \n\n Croque Monsieur: Francoski topli sendvič s šunko in sirom, ki je prelit z bešamel omako in zapečen v pečici. Če mu na vrh dodamo še ocvrto jajce, se preimenuje v Croque Madame. \n\n Reuben: Ameriški topli sendvič iz rženega kruha, polnjen z nasoljeno govedino, švicarskim sirom, kislim zeljem in solatnim prelivom. \n\n Tramezzino: Italijanski trikotni sendvič iz mehkega belega kruha brez skorje, ki izvira iz Torina. Po navadi je polnjen s tuno, jajci, pršutom ali tartufovo pasto. \n\n Coronation chicken sandwich: klasični sendvič iz Velike Britanije, ki vsebuje na kocke narezanega piščanca z majonezo ali jogurtovim prelivom iz karija in mangov 'chutney'. \n\n Pa še par bolj zanimivih kombinacij: \n\n Bocadillo de Calamares: madridski ulični prigrizek, narejen iz sveže bagete in hrustljavo ocvrtih kalamarov, pokapljanih z limoninim sokom. \n\n Smørrebrød: Danski razstavljeni sendvič iz rženega kruha namazanega z maslom in bogato obloženega z različnimi nadevi in okraski, na primer z govedino, morskimi sadeži, jajci, sirom, kislimi kumaricami… \n\n Smörgåstårta: Švedska 'sendvič torta', narejena iz več plasti kruha in bogatih namazov in okraskov. \n\n Bánh mì: Vietnamski sendvič, narejen iz francoske bagete s svinjino, koriandrom, kumaro, čilijem in majonezo. \n\n Choripan: argentinski sendvič s pečeno klobaso chorizo v hrustljavem kruhu, po navadi z omako iz peteršilja, česna, kisa, olja in začimb. \n\n Gua bao: tajvanska sendvič iz mehke, parjene bele žemljice, z dušeno svinjsko potrebuševino, vloženo zelenjavo, koriandrom in arašidi. ",
+        image: "https://www.chelseasmessyapron.com/wp-content/uploads/2020/08/Mediterranean-Sandwich-ChelseasMessyApron-1200-1.jpg",
+        link: "https://okusno.je/kuhinje/azijska/bao-buns.html"
+    },
+    {
+        title: "Discovery coming soon",
+        country: "Day 8",
+        description: "A culinary discovery from somewhere in the world will appear here."
+    },
+    {
+        title: "Discovery coming soon",
+        country: "Day 9",
+        description: "A culinary discovery from somewhere in the world will appear here."
+    },
+    {
+        title: "Discovery coming soon",
+        country: "Day 10",
+        description: "A culinary discovery from somewhere in the world will appear here."
+    },
+    {
+        title: "Discovery coming soon",
+        country: "Day 11",
+        description: "A culinary discovery from somewhere in the world will appear here."
+    },
+    {
+        title: "Discovery coming soon",
+        country: "Day 12",
+        description: "A culinary discovery from somewhere in the world will appear here."
+    },
+    {
+        title: "Discovery coming soon",
+        country: "Day 13",
+        description: "A culinary discovery from somewhere in the world will appear here."
+    },
+    {
+        title: "Discovery coming soon",
+        country: "Day 14",
+        description: "A culinary discovery from somewhere in the world will appear here."
+    },
+    {
+        title: "Discovery coming soon",
+        country: "Day 15",
+        description: "A culinary discovery from somewhere in the world will appear here."
+    },
+    {
+        title: "Discovery coming soon",
+        country: "Day 16",
+        description: "A culinary discovery from somewhere in the world will appear here."
+    },
+    {
+        title: "Discovery coming soon",
+        country: "Day 17",
+        description: "A culinary discovery from somewhere in the world will appear here."
+    },
+    {
+        title: "Discovery coming soon",
+        country: "Day 18",
+        description: "A culinary discovery from somewhere in the world will appear here."
+    },
+    {
+        title: "Discovery coming soon",
+        country: "Day 19",
+        description: "A culinary discovery from somewhere in the world will appear here."
+    },
+    {
+        title: "Discovery coming soon",
+        country: "Day 20",
+        description: "A culinary discovery from somewhere in the world will appear here."
+    },
+    {
+        title: "Discovery coming soon",
+        country: "Day 21",
+        description: "A culinary discovery from somewhere in the world will appear here."
+    },
+    {
+        title: "Discovery coming soon",
+        country: "Day 22",
+        description: "A culinary discovery from somewhere in the world will appear here."
+    },
+    {
+        title: "Discovery coming soon",
+        country: "Day 23",
+        description: "A culinary discovery from somewhere in the world will appear here."
+    },
+    {
+        title: "Discovery coming soon",
+        country: "Day 24",
+        description: "A culinary discovery from somewhere in the world will appear here."
+    }
+];
+
+
+/* --------------------------------
+   COLOURS
+--------------------------------- */
+
+const colours = [
+    "#c69b7c",
+    "#a87970",
+    "#b96650",
+    "#737b68",
+    "#78858b",
+    "#c9a989",
+    "#b96650",
+    "#c69b7c",
+    "#71818b",
+    "#bd8076",
+    "#85836b",
+    "#b87970",
+    "#a99591",
+    "#747d68",
+    "#bd8076",
+    "#c9a989",
+    "#71818b",
+    "#b96650",
+    "#b96650",
+    "#c69b7c",
+    "#737b68",
+    "#c9a989",
+    "#bd8076",
+    "#747d68"
+];
+
+
+/* --------------------------------
+   STAR BACKGROUND
+--------------------------------- */
+
+const stars = document.getElementById("stars");
+
+for (let i = 0; i < 85; i++) {
+    const star = document.createElement("span");
+    star.className = "star";
+
+    star.style.left = Math.random() * 100 + "%";
+    star.style.top = Math.random() * 100 + "%";
+    star.style.animationDelay = Math.random() * 4 + "s";
+
+    stars.appendChild(star);
+}
+
+
+/* --------------------------------
+   OPENED DAYS
+--------------------------------- */
+
+function getOpenedDays() {
+    try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    } catch {
+        return [];
+    }
+}
+
+function saveOpenedDay(day) {
+    const opened = getOpenedDays();
+
+    if (!opened.includes(day)) {
+        opened.push(day);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(opened));
+    }
+
+    updateProgress();
+}
+
+
+/* --------------------------------
+   DATE UNLOCKING
+--------------------------------- */
+
+function isUnlocked(day) {
+    if (PREVIEW_MODE) return true;
+
+    const now = new Date();
+
+    if (now.getFullYear() > 2026) return true;
+    if (now.getFullYear() < 2026) return false;
+
+    return now.getMonth() === 11 && now.getDate() >= day;
+}
+/*
+function isUnlocked(day) {
+    const currentDay = 1;
+    const currentMonth = 11; // December
+
+    return currentMonth === 11 && currentDay >= day;
+}
+*/
+
+/* --------------------------------
+   BUILD THE CALENDAR
+--------------------------------- */
+
+const calendar = document.getElementById("calendar");
+const dialog = document.getElementById("discovery-dialog");
+
+const days = [
+    12, 3, 19, 7,
+    22, 1, 15, 9,
+    5, 18, 24, 11,
+    2, 14, 20, 6,
+    17, 4, 23, 10,
+    8, 21, 13, 16
+];
+
+function renderCalendar() {
+    calendar.innerHTML = "";
+
+    days.forEach((day, position) => {
+        const discovery = discoveries[day - 1];
+        const index = day - 1;
+        const unlocked = isUnlocked(day);
+
+        const button = document.createElement("button");
+        button.className = "door";
+        button.type = "button";
+        button.disabled = !unlocked;
+        button.style.setProperty("--door-color", colours[position % colours.length]);
+
+        button.innerHTML = `
+            <div class="door-inner">
+                <span class="door-number">${day}</span>
+                <span class="door-star">✦</span>
+            </div>
+            <div class="door-front">
+                <span class="door-number">${day}</span>
+                <span class="door-star">✦</span>
+                ${!unlocked ? '<span class="lock">✧</span>' : ""}
+            </div>
+        `;
+
+        button.addEventListener("click", () => openDiscovery(day, button));
+
+        calendar.appendChild(button);
+    });
+
+    updateProgress();
+}
+
+
+/* --------------------------------
+   OPEN A DISCOVERY
+--------------------------------- */
+
+function openDiscovery(day, button) {
+    if (!isUnlocked(day)) return;
+
+    const discovery = discoveries[day - 1];
+
+    // Animate the door opening.
+    button.classList.add("opening");
+
+    document.getElementById("dialog-day").textContent =
+        `December ${day}`;
+
+    const image = document.getElementById("dialog-image");
+
+    if (discovery.image) {
+        image.src = discovery.image;
+        image.hidden = false;
+    } else {
+        image.hidden = true;
+        image.removeAttribute("src");
+    }
+    document.getElementById("dialog-title").textContent =
+        discovery.title;
+
+    document.getElementById("dialog-country").textContent =
+        discovery.country || "";
+
+    document.getElementById("dialog-description").textContent =
+        discovery.description || "";
+
+    const link = document.getElementById("dialog-link");
+
+    if (discovery.link) {
+        link.href = discovery.link;
+        link.hidden = false;
+    } else {
+        link.hidden = true;
+        link.removeAttribute("href");
+    }
+
+    saveOpenedDay(day);
+
+    // Wait for the door animation before showing the discovery.
+    setTimeout(() => {
+        
+        dialog.showModal();
+        dialog.focus({ preventScroll: true});
+    }, 350);
+
+    // Remember which door needs to close.
+    dialog.dataset.currentDoor = day;
+    window.currentDoorButton = button;
+}
+
+
+/* --------------------------------
+   CLOSE THE DISCOVERY
+--------------------------------- */
+
+function closeDiscovery() {
+    if (dialog.open) {
+        dialog.close();
+    }
+
+    // Return the door to its original position.
+    if (window.currentDoorButton) {
+        window.currentDoorButton.classList.remove("opening");
+        window.currentDoorButton = null;
+    }
+}
+
+document.getElementById("close-dialog")
+    .addEventListener("click", closeDiscovery);
+
+// Also close if the user clicks outside the popup.
+dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) {
+        closeDiscovery();
+    }
+});
+
+// Handle Escape key and other ways of closing the dialog.
+dialog.addEventListener("close", () => {
+    if (window.currentDoorButton) {
+        window.currentDoorButton.classList.remove("opening");
+        window.currentDoorButton = null;
+    }
+});
+
+
+/* --------------------------------
+   PROGRESS
+--------------------------------- */
+
+function updateProgress() {
+    const opened = getOpenedDays();
+    const count = opened.length;
+
+    document.getElementById("progress-text").textContent =
+        `${count} of 24 discoveries opened`;
+
+    document.getElementById("progress-fill").style.width =
+        `${(count / 24) * 100}%`;
+}
+
+
+/* --------------------------------
+   START
+--------------------------------- */
+
+renderCalendar();
+
+</script>
+
+</body>
+</html>
